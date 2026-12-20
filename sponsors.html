@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sponsors &amp; Partners - ECHELON'27</title>
+<meta name="description" content="ECHELON'27 is backed by IEEE, Dr. Ambedkar Institute of Technology, the IEEE Bangalore Section and the Institution's Innovation Council. Partner with a national level 36-hour hardware hackathon." />
+<link rel="icon" href="assets/logo-original.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  /* sponsors page: one screen, centred, same theme as the home page */
+  .sponsors-page {
+    min-height: calc(100svh - 136px); display: grid; align-items: center;
+    padding-top: calc(var(--nav-h) + 40px); padding-bottom: 34px;
+  }
+  .sponsors-page .section-head { text-align: center; margin-inline: auto; }
+  .sponsors-page .section-head .kicker { justify-content: center; }
+  .sponsors-page .section-sub { margin-inline: auto; max-width: 660px; }
+  .sponsors-page .section-title { font-size: clamp(32px, 5.2vw, 64px); text-wrap: balance; }
+  .sponsors-page .partner-grid { margin-top: clamp(28px, 4vw, 52px); }
+  .sponsors-page .partner-logo { height: clamp(118px, 13vw, 164px); }
+  .sponsors-page-foot { padding-top: 0; }
+  .sponsors-page-foot .wrap { padding-block: clamp(20px, 3vw, 34px); }
+  @media (max-width: 900px) {
+    .sponsors-page .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 3D CITY BACKDROP ===================== -->
+<div class="city-stage" aria-hidden="true">
+  <canvas id="city"></canvas>
+  <div class="city-fallback">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050608"/><stop offset=".5" stop-color="#0A1A2F"/>
+          <stop offset=".82" stop-color="#0F4C75"/><stop offset="1" stop-color="#00C8FF"/>
+        </linearGradient>
+        <linearGradient id="fbTower" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0A1A2F"/><stop offset="1" stop-color="#050608"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#fbSky)"/>
+      <circle cx="900" cy="130" r="54" fill="#D9DDE3"/>
+      <circle cx="930" cy="112" r="50" fill="#0A1A2F"/>
+      <g fill="url(#fbTower)">
+        <rect x="60" y="360" width="90" height="340"/><rect x="180" y="280" width="70" height="420"/>
+        <rect x="280" y="420" width="110" height="280"/><rect x="420" y="200" width="80" height="500"/>
+        <rect x="520" y="320" width="120" height="380"/><rect x="660" y="120" width="70" height="580"/>
+        <rect x="760" y="380" width="90" height="320"/><rect x="980" y="300" width="100" height="400"/>
+        <rect x="1090" y="440" width="90" height="260"/>
+      </g>
+      <g fill="#00C8FF">
+        <rect x="438" y="210" width="4" height="480" opacity=".7"/><rect x="678" y="130" width="4" height="560" opacity=".8"/>
+        <rect x="430" y="196" width="60" height="6"/><rect x="650" y="122" width="90" height="6"/>
+      </g>
+      <rect x="0" y="640" width="1200" height="60" fill="#050608"/>
+      <g fill="#00C8FF" opacity=".55"><rect x="0" y="655" width="1200" height="3"/></g>
+    </svg>
+  </div>
+  <div class="city-veil"></div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ===================== NAV ===================== -->
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="ECHELON home">
+    <img class="brand-logo" src="assets/logo-original.png" alt="" width="38" height="30" />
+    <span class="brand-name">
+      <span class="brand-text">ECHELON<span class="accent">'27</span></span>
+      <span class="brand-sub">Dr. Ambedkar Institute of Technology <i aria-hidden="true">&times;</i> IEEE SB <b>Presents</b></span>
+    </span>
+  </a>
+
+  <nav class="nav-links" id="navLinks" aria-label="Primary">
+    <a href="index.html#about">About</a>
+    <a href="index.html#domains">Domains</a>
+    <a href="index.html#timeline">Timeline</a>
+    <a href="index.html#prizes">Prizes</a>
+    <a href="sponsors.html" class="active" aria-current="page">Sponsors</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+
+  <a class="btn btn-primary nav-cta" href="index.html#register-free" data-magnet>Register Now</a>
+
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+  <section class="section sponsors-page" id="sponsors">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker"><span>06</span> Sponsors &amp; partners</p>
+        <h2 class="section-title" data-nosplit>Backed by <span class="hl">the best.</span></h2>
+        <p class="section-sub">
+          ECHELON'27 is organised and supported by IEEE, Dr. Ambedkar Institute of Technology
+          and partners who believe in student hardware innovation.
+        </p>
+      </header>
+
+      <div class="partner-grid">
+        <article class="partner-card">
+          <div class="partner-logo">
+            <img src="assets/sponsors/ait.png" alt="Dr. Ambedkar Institute of Technology emblem" width="640" height="400" />
+          </div>
+          <h3>Dr. Ambedkar Institute of Technology</h3>
+          <p>Host institute</p>
+        </article>
+
+        <article class="partner-card">
+          <div class="partner-logo">
+            <img src="assets/sponsors/ieee-student-branch.png" alt="IEEE Student Branch, Dr. Ambedkar Institute of Technology" width="640" height="400" />
+          </div>
+          <h3>IEEE Student Branch</h3>
+          <p>Dr. Ambedkar Institute of Technology &middot; STB30191</p>
+        </article>
+
+        <article class="partner-card">
+          <div class="partner-logo">
+            <img src="assets/sponsors/ieee-bangalore-section.png" alt="IEEE Bangalore Section" width="640" height="400" />
+          </div>
+          <h3>IEEE Bangalore Section</h3>
+          <p>IEEE Bengaluru</p>
+        </article>
+
+        <article class="partner-card">
+          <div class="partner-logo">
+            <img src="assets/sponsors/iic.png" alt="Institution's Innovation Council, Ministry of Education Initiative" width="640" height="400" />
+          </div>
+          <h3>Institution's Innovation Council</h3>
+          <p>Ministry of Education Initiative</p>
+        </article>
+      </div>
+
+      <div class="sponsors-home-cta">
+        <p>Want your brand here? Partner with ECHELON'27.</p>
+        <a class="btn btn-ghost" href="mailto:echelon@drait.edu.in?subject=Sponsorship%20enquiry%20for%20ECHELON%2727" data-magnet>
+          <span>Become a sponsor</span> <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer sponsors-page-foot">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2027 ECHELON'27. All rights reserved.</p>
+      <a class="footer-home" href="index.html">
+        <span>Back to home</span>
+        <i aria-hidden="true">&#8593;</i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script type="module" src="vendor/city.bundle.js"></script>
+</body>
+</html>

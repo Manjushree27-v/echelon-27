@@ -1,0 +1,20 @@
+{
+  "name": "echelon27-cyberpunk",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild src/city.js --bundle --minify --format=esm --target=es2020 --outfile=vendor/city.bundle.js",
+    "start": "python3 -m http.server 3000 --bind 0.0.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
