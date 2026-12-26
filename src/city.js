@@ -1,5 +1,5 @@
 /* ============================================================
-   ECHELON'27 — Cyberpunk city (Three.js)
+   ECHELON'36 — Cyberpunk city (Three.js)
    A procedural neon skyline rendered behind the whole page.
    The camera flies through the city as the visitor scrolls.
    Palette (locked): #050608 #0A1A2F #0F4C75 #00C8FF
@@ -33,7 +33,7 @@ function hasWebGL() {
   }
 }
 
-if (canvas && !reduced && hasWebGL()) {
+if (canvas && !reduced && hasWebGL() && !document.body.classList.contains('plain-page')) {
   try {
     init();
   } catch (err) {
@@ -68,7 +68,7 @@ function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(HEX.midnight, 0.00165);
+  scene.fog = new THREE.FogExp2(HEX.tech, 0.0026);
 
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 2400);
 
@@ -141,8 +141,9 @@ function init() {
             col += uCyan * mask * mask * 0.14;
           }
 
-          // ground fade below the horizon
-          col = mix(col, uBlack, smoothstep(0.0, -0.12, h));
+          // ground fade below the horizon (meets the fog colour, so no hard edge)
+          col = mix(col, uTech, smoothstep(0.02, -0.03, h));
+          col = mix(col, uMid, smoothstep(0.0, -0.22, h));
 
           gl_FragColor = vec4(col, 1.0);
         }`,
@@ -339,46 +340,6 @@ function init() {
     }
   });
 
-  /* ---------- holographic billboards ---------- */
-  {
-    const labels = [
-      ['ECHELON', CSS.cyan], ["'27", CSS.gold], ['HACK', CSS.neon], ['BUILD', CSS.white],
-      ['IEEE', CSS.cyan], ['36H', CSS.gold], ['CORE', CSS.neon], ['AIT', CSS.cyan],
-      ['ROBOTICS', CSS.neon], ['VLSI', CSS.white], ['AI', CSS.gold], ['IOT', CSS.cyan],
-    ];
-    const makeBoard = (text, color) => {
-      const cv = document.createElement('canvas');
-      cv.width = 512; cv.height = 176;
-      const g = cv.getContext('2d');
-      g.fillStyle = CSS.black; g.fillRect(0, 0, 512, 176);
-      g.strokeStyle = color; g.lineWidth = 8; g.strokeRect(6, 6, 500, 164);
-      g.fillStyle = color;
-      g.font = '900 104px "Arial Black", Impact, sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(text, 256, 94, 460);
-      g.globalAlpha = 0.3; g.fillStyle = CSS.black;
-      for (let y = 0; y < 176; y += 9) g.fillRect(0, y, 512, 3);
-      const t = new THREE.CanvasTexture(cv);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true });
-    };
-    const boardMats = labels.map(([text, color]) => makeBoard(text, color));
-    const boardGeo = new THREE.PlaneGeometry(1, 1);
-    let placed = 0;
-    for (const b of towers) {
-      if (placed >= (isMobile ? 6 : 12)) break;
-      if (b.h < 70) continue;
-      const mat = boardMats[placed % boardMats.length];
-      const bw = Math.min(b.w * 0.86, 12);
-      const bh = bw * 0.36;
-      const board = new THREE.Mesh(boardGeo, mat);
-      board.scale.set(bw, bh, 1);
-      board.position.set(b.x, b.h * 0.62, b.z + b.d / 2 + 0.25);
-      scene.add(board);
-      placed++;
-    }
-  }
-
   /* ---------- ground + road glow ---------- */
   {
     const cv = document.createElement('canvas');
@@ -392,9 +353,9 @@ function init() {
     const tex = new THREE.CanvasTexture(cv);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(26, 26);
+    tex.repeat.set(86, 86);
     tex.anisotropy = 4;
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshBasicMaterial({ map: tex }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshBasicMaterial({ map: tex }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.05;
     scene.add(ground);
@@ -504,19 +465,18 @@ function init() {
 
   /* ---------- elevated monorail ---------- */
   const rail = (() => {
+    // low, level track that runs far past the fog on both sides, so the ends never show
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-360, 58, -70),
-      new THREE.Vector3(-170, 40, 4),
-      new THREE.Vector3(-55, 33, 22),
-      new THREE.Vector3(55, 33, 22),
-      new THREE.Vector3(170, 40, 4),
-      new THREE.Vector3(360, 58, -70),
+      new THREE.Vector3(-1150, 34, -70),
+      new THREE.Vector3(-340, 34, -70),
+      new THREE.Vector3(340, 34, -70),
+      new THREE.Vector3(1150, 34, -70),
     ]);
-    const body = new THREE.Mesh(new THREE.TubeGeometry(curve, 140, 2.1, 6, false), edgeMats.dark);
+    const body = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, 1.7, 6, false), edgeMats.dark);
     scene.add(body);
     const neon = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 140, 0.34, 5, false),
-      new THREE.MeshBasicMaterial({ color: HEX.cyan, toneMapped: false, transparent: true, opacity: 0.92 })
+      new THREE.TubeGeometry(curve, 160, 0.3, 5, false),
+      new THREE.MeshBasicMaterial({ color: HEX.cyan, toneMapped: false, transparent: true, opacity: 0.45 })
     );
     neon.position.y = 2.1;
     scene.add(neon);
@@ -582,52 +542,100 @@ function init() {
 
   const HERO = { x: 3.6, z: 104, minZ: -352, maxZ: 104 };
 
-  function makeCar() {
+  function makeCar(accent) {
     const g = new THREE.Group();
-    const shell = basic(HEX.midnight), tech = basic(HEX.tech), dark = basic(HEX.black);
-    box(g, 2.3, 0.5, 5.2, shell, 0, 0.72, 0);
-    box(g, 2.36, 0.14, 4.6, tech, 0, 0.5, 0);
-    box(g, 1.86, 0.52, 2.3, tech, 0, 1.2, -0.15);
-    box(g, 1.9, 0.08, 2.0, shell, 0, 1.5, -0.2);
-    box(g, 1.3, 0.05, 0.08, edgeMats.cyan, 0, 1.56, -0.2);
-    [-1.19, 1.19].forEach((x) => {
-      box(g, 0.05, 0.1, 4.7, edgeMats.neon, x, 0.92, 0);
-      box(g, 0.05, 0.06, 2.2, edgeMats.cyan, x, 0.3, 0);
+    const shell = basic(HEX.midnight), tech = basic(HEX.tech), dark = basic(HEX.black), glass = basic(0x0b2238);
+    const acc = edgeMats[accent] || edgeMats.cyan;
+
+    // low, wide body + wedge nose and tail
+    box(g, 2.4, 0.42, 5.4, shell, 0, 0.62, 0);
+    box(g, 2.5, 0.16, 5.0, tech, 0, 0.44, 0);
+    const nose = box(g, 2.2, 0.3, 1.3, shell, 0, 0.78, -2.5); nose.rotation.x = -0.14;
+    const tail = box(g, 2.24, 0.34, 1.0, shell, 0, 0.86, 2.35); tail.rotation.x = 0.12;
+
+    // glasshouse
+    box(g, 1.86, 0.5, 2.2, glass, 0, 1.16, 0.1);
+    box(g, 2.02, 0.08, 2.0, shell, 0, 1.44, 0.15);
+    box(g, 1.2, 0.05, 0.07, acc, 0, 1.5, 0.15);
+
+    // side skirts and neon strips
+    [-1.24, 1.24].forEach((x) => {
+      box(g, 0.06, 0.12, 4.9, acc, x, 0.86, 0);
+      box(g, 0.05, 0.06, 2.4, edgeMats.cyan, x, 0.26, 0);
     });
-    [-0.72, 0.72].forEach((x) => {
-      box(g, 0.5, 0.14, 0.08, edgeMats.white, x, 0.78, -2.61);
-      box(g, 0.5, 0.12, 0.08, edgeMats.gold, x, 0.84, 2.61);
+
+    // full-width rear light bar, headlights
+    box(g, 2.16, 0.1, 0.08, edgeMats.gold, 0, 0.96, 2.92);
+    box(g, 2.28, 0.05, 0.06, acc, 0, 0.86, 2.93);
+    [-0.74, 0.74].forEach((x) => {
+      box(g, 0.52, 0.12, 0.08, edgeMats.white, x, 0.74, -3.1);
+      box(g, 0.56, 0.06, 0.06, acc, x, 0.66, -3.11);
     });
-    box(g, 2.0, 0.08, 0.46, edgeMats.gold, 0, 1.32, 2.4);
-    [-0.8, 0.8].forEach((x) => box(g, 0.08, 0.32, 0.1, shell, x, 1.12, 2.4));
+
+    // rear wing
+    box(g, 2.2, 0.07, 0.48, shell, 0, 1.26, 2.72);
+    [-0.86, 0.86].forEach((x) => box(g, 0.08, 0.34, 0.1, shell, x, 1.06, 2.72));
+    box(g, 2.24, 0.045, 0.08, acc, 0, 1.3, 2.94);
+
+    // exhausts, splitter and diffuser
+    [-0.5, -0.32, 0.32, 0.5].forEach((x) => box(g, 0.09, 0.09, 0.12, dark, x, 0.5, 2.98));
+    box(g, 2.3, 0.06, 0.34, dark, 0, 0.36, -3.0);
+    box(g, 2.0, 0.16, 0.2, dark, 0, 0.4, 2.96);
 
     const wheels = [];
-    const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 14); wheelGeo.rotateZ(Math.PI / 2);
-    const hubGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.34, 10); hubGeo.rotateZ(Math.PI / 2);
-    [[-1.08, -1.62], [1.08, -1.62], [-1.08, 1.62], [1.08, 1.62]].forEach(([x, z]) => {
-      const w = new THREE.Mesh(wheelGeo, dark); w.position.set(x, 0.42, z); g.add(w);
-      w.add(new THREE.Mesh(hubGeo, edgeMats.cyan));
+    const wheelGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.34, 18); wheelGeo.rotateZ(Math.PI / 2);
+    const rimGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.36, 14); rimGeo.rotateZ(Math.PI / 2);
+    const spokeGeo = new THREE.BoxGeometry(0.37, 0.07, 0.46);
+    [[-1.16, -1.78], [1.16, -1.78], [-1.16, 1.74], [1.16, 1.74]].forEach(([x, z]) => {
+      const w = new THREE.Mesh(wheelGeo, dark); w.position.set(x, 0.44, z); g.add(w);
+      const rim = new THREE.Mesh(rimGeo, acc); w.add(rim);
+      for (let s = 0; s < 3; s++) {
+        const sp = new THREE.Mesh(spokeGeo, dark); sp.rotation.x = (s / 3) * Math.PI; rim.add(sp);
+      }
       wheels.push(w);
     });
 
     const under = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.6, 8.8),
-      new THREE.MeshBasicMaterial({ map: makeGlowTex('rgba(0,200,255,0.75)', 'rgba(0,200,255,0.22)'), transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
+      new THREE.PlaneGeometry(6.0, 9.0),
+      new THREE.MeshBasicMaterial({ map: makeGlowTex('rgba(0,200,255,0.7)', 'rgba(0,200,255,0.2)'), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
     );
-    under.rotation.x = -Math.PI / 2; under.position.y = 0.07; g.add(under);
+    under.rotation.x = -Math.PI / 2; under.position.y = 0.06; g.add(under);
 
     // scissor door on the camera side
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(1.17, 1.18, -0.9);
+    doorPivot.position.set(1.19, 1.16, -0.9);
     box(doorPivot, 0.09, 0.62, 1.35, tech, 0, -0.05, 0.62);
-    box(doorPivot, 0.11, 0.07, 1.2, edgeMats.cyan, 0, 0.18, 0.62);
+    box(doorPivot, 0.11, 0.07, 1.2, acc, 0, 0.18, 0.62);
     g.add(doorPivot);
 
     g.position.set(HERO.x, 0, HERO.z);
     scene.add(g);
     return { g, wheels, doorPivot };
   }
-  const heroCar = makeCar();
+  const heroCar = makeCar('cyan');
+
+  // rival race cars
+  const rivals = [-3.4, -6.8, 0.2, 6.4].map((lane, i) => {
+    const car = makeCar(['gold', 'silver', 'cyan', 'neon'][i]);
+    return Object.assign(car, { lane, idx: i });
+  });
+
+  // finish line and city entry gates
+  function makeGate(color) {
+    const g = new THREE.Group();
+    const m = basic(color), add = additive(color, 0.42);
+    const postGeo = new THREE.BoxGeometry(0.8, 12, 0.8);
+    [-10.5, 10.5].forEach((x) => {
+      const p = new THREE.Mesh(postGeo, m); p.position.set(x, 6, 0); g.add(p);
+    });
+    const top = new THREE.Mesh(new THREE.BoxGeometry(22, 1.0, 0.9), m); top.position.set(0, 12, 0); g.add(top);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(20.4, 10.6), add); glow.position.set(0, 6, 0); g.add(glow);
+    for (let i = 0; i < 6; i++) box(g, 3.0, 0.5, 0.2, add, -8 + i * 3.2, 12.9, 0);
+    scene.add(g);
+    return g;
+  }
+  const finishGate = makeGate(HEX.gold);
+  const entryGate = makeGate(HEX.cyan);
 
   /* ============================================================
      PEOPLE — simple stylised figures built from boxes
@@ -919,17 +927,97 @@ function init() {
     };
   }
 
+  function actionRobotics() {
+    const g = new THREE.Group(); g.rotation.y = FACE_CAM;
+    const base = new THREE.Group(); g.add(base);
+    box(base, 1.7, 0.3, 1.7, basic(HEX.midnight), 0, -1.3, 0);
+    box(base, 1.9, 0.12, 1.9, edgeMats.cyan, 0, -1.44, 0);
+    const arm1 = new THREE.Group(); arm1.position.set(0, -1.12, 0); g.add(arm1);
+    box(arm1, 0.34, 1.2, 0.34, basic(HEX.tech), 0, 0.6, 0);
+    const arm2 = new THREE.Group(); arm2.position.set(0, 1.15, 0); arm1.add(arm2);
+    box(arm2, 0.28, 1.05, 0.28, basic(HEX.silver), 0, 0.5, 0);
+    const claw = new THREE.Group(); claw.position.set(0, 1.05, 0); arm2.add(claw);
+    box(claw, 0.52, 0.16, 0.32, edgeMats.gold, 0, 0, 0);
+    [-0.24, 0.24].forEach((x) => {
+      const f = box(claw, 0.1, 0.44, 0.12, edgeMats.cyan, x, -0.22, 0);
+      f.rotation.z = x * -1.2;
+    });
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), basic(HEX.gold));
+    orb.position.set(0, -0.7, 0); claw.add(orb);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.04, 6, 56), additive(HEX.cyan, 0.8));
+    ring.rotation.x = Math.PI / 2; ring.position.y = -1.4; g.add(ring);
+    return {
+      group: g,
+      update(t) {
+        arm1.rotation.z = Math.sin(t * 0.8) * 0.35;
+        arm2.rotation.z = -0.7 + Math.sin(t * 1.1 + 0.6) * 0.55;
+        claw.rotation.y = t * 1.4;
+        orb.scale.setScalar(1 + 0.25 * Math.sin(t * 6));
+        ring.rotation.z = t * 0.5;
+      },
+    };
+  }
+
+  function actionEnergy() {
+    const g = new THREE.Group(); g.rotation.y = FACE_CAM;
+    const batt = new THREE.Group(); g.add(batt);
+    box(batt, 1.0, 1.7, 0.34, basic(HEX.midnight), 0, 0, 0);
+    box(batt, 1.12, 0.12, 0.4, edgeMats.cyan, 0, 0.9, 0);
+    box(batt, 1.12, 0.12, 0.4, edgeMats.cyan, 0, -0.9, 0);
+    box(batt, 0.12, 1.7, 0.4, edgeMats.cyan, 0.56, 0, 0);
+    box(batt, 0.12, 1.7, 0.4, edgeMats.cyan, -0.56, 0, 0);
+    box(batt, 0.4, 0.16, 0.3, edgeMats.gold, 0, 1.0, 0);
+    const bars = [];
+    for (let i = 0; i < 4; i++) {
+      bars.push(box(batt, 0.72, 0.22, 0.12, i < 3 ? edgeMats.gold : edgeMats.cyan, 0, -0.52 + i * 0.36, 0.2));
+    }
+    const bolt = new THREE.Group(); g.add(bolt);
+    [[0, 1.5, 0.5, 0.28], [0.2, 0.9, -0.4, 0.24], [0, 0.2, 0.45, 0.2]].forEach(([x, y, r, w]) => {
+      const b = box(bolt, w, 0.7, 0.12, edgeMats.gold, x, y + 1.3, 0.1);
+      b.rotation.z = r;
+    });
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.05, 6, 56), additive(HEX.gold, 0.9));
+    halo.position.y = 0.2; g.add(halo);
+    return {
+      group: g,
+      update(t) {
+        batt.rotation.y = Math.sin(t * 1.2) * 0.4;
+        bars.forEach((b, i) => { b.scale.x = 0.7 + 0.3 * Math.max(0, Math.sin(t * 3 - i * 0.9)); });
+        bolt.position.y = 0.4 + Math.sin(t * 5) * 0.08;
+        bolt.rotation.y = t * 0.8;
+        halo.rotation.z = t * 0.7;
+        halo.scale.setScalar(1 + 0.06 * Math.sin(t * 4));
+      },
+    };
+  }
+
   const ACTIONS = {
     communication: actionCommunication(),
     vlsi: actionVlsi(),
     defence: actionDefence(),
     ai: actionAi(),
     healthcare: actionHealthcare(),
+    robotics: actionRobotics(),
+    energy: actionEnergy(),
   };
   for (const k in ACTIONS) {
     ACTIONS[k].group.position.copy(HOLO);
     ACTIONS[k].group.visible = false;
     scene.add(ACTIONS[k].group);
+  }
+
+  // glowing domain card thrown from the character toward the camera
+  const throwCard = new THREE.Group();
+  {
+    const cardMat = new THREE.MeshBasicMaterial({ color: HEX.gold, transparent: true, opacity: 0.95, side: THREE.DoubleSide, toneMapped: false });
+    const innerMat = new THREE.MeshBasicMaterial({ color: HEX.midnight, side: THREE.DoubleSide });
+    throwCard.add(new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.18), cardMat));
+    const inner = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.96), innerMat);
+    inner.position.z = 0.01; throwCard.add(inner);
+    const mark = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.34, 28), additive(HEX.cyan, 0.95));
+    mark.position.z = 0.02; throwCard.add(mark);
+    throwCard.visible = false;
+    scene.add(throwCard);
   }
 
   const showcase = { active: false, slug: null, t: 0, out: false };
@@ -953,6 +1041,7 @@ function init() {
       heroPerson.g.visible = false;
       for (const k in ACTIONS) ACTIONS[k].group.visible = false;
       holoGlow.visible = false;
+      throwCard.visible = false;
     }
   });
 
@@ -1014,6 +1103,23 @@ function init() {
       holoGlow.material.opacity = 0.35 + 0.15 * Math.sin(t * 2.4) + grow * 0.15;
     }
 
+    // card throw: the character flicks a domain card toward the camera
+    if (showcase.out) {
+      const ct = clamp((st - 2.85) / 0.85, 0, 1);
+      if (ct > 0 && ct < 1) {
+        throwCard.visible = true;
+        const fx = P_STAND.x + 0.45, fy = P_STAND.y + 1.7, fz = P_STAND.z + 0.6;
+        throwCard.position.set(lerp(fx, camera.position.x, ct), lerp(fy, camera.position.y, ct), lerp(fz, camera.position.z, ct));
+        throwCard.lookAt(camera.position);
+        throwCard.rotateZ(ct * 6.5);
+        throwCard.scale.setScalar(0.45 + ct * 2.2);
+      } else {
+        throwCard.visible = false;
+      }
+    } else {
+      throwCard.visible = false;
+    }
+
     // showcase camera: from the right side of the avenue, looking down the road.
     // The car, the person and the hologram sit on the left; the city stays behind.
     const aspect = camera.aspect;
@@ -1032,29 +1138,93 @@ function init() {
     showTgt.set(G.x + (oz / rl) * shift, G.y - 0.05, G.z - (ox / rl) * shift);
   }
 
-  /* ---------- camera path (scroll driven) ---------- */
-  const KEYS = [
-    { p: 0.00, pos: [13, 47, 142], tgt: [0, 82, -150] },
-    { p: 0.15, pos: [4, 57, 78], tgt: [0, 78, -175] },
-    { p: 0.34, pos: [-3, 51, 8], tgt: [0, 66, -195] },
-    { p: 0.62, pos: [-8, 64, -58], tgt: [3, 64, -220] },
-    { p: 0.80, pos: [8, 46, -150], tgt: [0, 38, -300] },
-    { p: 1.00, pos: [4, 26, -230], tgt: [0, 22, -350] },
-  ];
-  const curPos = new THREE.Vector3(...KEYS[0].pos);
-  const curTgt = new THREE.Vector3(...KEYS[0].tgt);
+  /* ---------- scroll-driven shots (one per page section) ----------
+     hero: top view from a rooftop · about: front row street view ·
+     domains: road view chasing the car · timeline: side race shot ·
+     prizes: finish line · sponsors: top view of the city ·
+     faq: another building · end: car at the city entry gate. */
+  const SHOTS = {
+    top: (z) => ({ pos: [HERO.x - 22, 86, z + 92], tgt: [0, 14, z - 80] }),
+    about: (z) => ({ pos: [-25, 10, z + 34], tgt: [2, 12, z - 55] }),
+    domains: (z) => ({ pos: [HERO.x, 4.6, z + 15], tgt: [HERO.x, 3.2, z - 32] }),
+    timeline: (z) => ({ pos: [-16, 4.0, z + 6], tgt: [2.4, 3.4, z - 6] }),
+    prizes: (z) => ({ pos: [9.5, 4.2, z - 28], tgt: [HERO.x, 3.4, z] }),
+    sponsors: (z) => ({ pos: [0, 178, z + 26], tgt: [0, 0, z - 60] }),
+    faq: (z) => ({ pos: [-28, 32, z + 22], tgt: [26, 66, z - 78] }),
+    contact: (z) => ({ pos: [HERO.x - 7.5, 2.6, z - 14], tgt: [HERO.x, 2.4, z] }),
+  };
+  const TRACK_IDS = ['top', 'about', 'domains', 'timeline', 'prizes', 'sponsors', 'faq', 'contact'];
+  const TRACK_SECTIONS = ['top', 'about', 'domains', 'timeline', 'prizes', 'sponsors', 'faq', 'contact'];
+  const trackP = TRACK_IDS.map((_, i) => i / (TRACK_IDS.length - 1));
+
+  function measureTrack() {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    TRACK_SECTIONS.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (!el) { trackP[i] = i / (TRACK_SECTIONS.length - 1); return; }
+      const r = el.getBoundingClientRect();
+      const center = r.top + window.scrollY + r.height / 2 - window.innerHeight / 2;
+      trackP[i] = clamp(center / max, 0, 1);
+    });
+    trackP[0] = 0;
+    trackP[trackP.length - 1] = 1;
+    for (let i = 1; i < trackP.length; i++) {
+      if (trackP[i] <= trackP[i - 1]) trackP[i] = Math.min(1, trackP[i - 1] + 0.01);
+    }
+  }
+  window.addEventListener('resize', measureTrack, { passive: true });
+  setTimeout(measureTrack, 400);
+  measureTrack();
+
+  const Z_START = 118, Z_END = -220;
+  function raceZAt(p) { return lerp(Z_START, Z_END, clamp(p, 0, 1)); }
+
+  const curPos = new THREE.Vector3(0, 86, 200);
+  const curTgt = new THREE.Vector3(0, 14, 0);
   const wantPos = new THREE.Vector3();
   const wantTgt = new THREE.Vector3();
 
   function sampleCamera(p) {
-    let a = KEYS[0], b = KEYS[KEYS.length - 1];
-    for (let i = 0; i < KEYS.length - 1; i++) {
-      if (p >= KEYS[i].p && p <= KEYS[i + 1].p) { a = KEYS[i]; b = KEYS[i + 1]; break; }
+    const z = raceZAt(p);
+    let i = 0;
+    while (i < trackP.length - 2 && p > trackP[i + 1]) i++;
+    const a = clamp(trackP[i], 0, 1);
+    const b = clamp(trackP[i + 1], 0, 1);
+    const t = smooth(clamp((p - a) / Math.max(1e-5, b - a), 0, 1));
+    const A = SHOTS[TRACK_IDS[i]](z), B = SHOTS[TRACK_IDS[i + 1]](z);
+    wantPos.set(lerp(A.pos[0], B.pos[0], t), lerp(A.pos[1], B.pos[1], t), lerp(A.pos[2], B.pos[2], t));
+    wantTgt.set(lerp(A.tgt[0], B.tgt[0], t), lerp(A.tgt[1], B.tgt[1], t), lerp(A.tgt[2], B.tgt[2], t));
+    finishGate.position.z = raceZAt(trackP[4]);
+    entryGate.position.z = raceZAt(1) - 8;
+  }
+
+  function updateRace(p, dt) {
+    const t = aT;
+    const z = raceZAt(p);
+    if (!showcase.active) {
+      heroCar.g.position.set(HERO.x, Math.sin(t * 9) * 0.015, z);
+      heroCar.g.rotation.set(Math.sin(p * 40) * 0.004, 0, Math.sin(p * 26) * 0.012);
+      heroCar.doorPivot.rotation.x = 0;
+      heroCar.wheels.forEach((w) => { w.rotation.x -= dt * 28; });
     }
-    const span = Math.max(1e-5, b.p - a.p);
-    const t = smooth(clamp((p - a.p) / span, 0, 1));
-    wantPos.set(lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t));
-    wantTgt.set(lerp(a.tgt[0], b.tgt[0], t), lerp(a.tgt[1], b.tgt[1], t), lerp(a.tgt[2], b.tgt[2], t));
+    const tlA = trackP[3], tlB = trackP[4];
+    const tl = clamp((p - tlA) / Math.max(1e-5, tlB - tlA), 0, 1);
+    rivals.forEach((r, i) => {
+      const pass = smooth(clamp(p * 1.15 + 0.02, 0, 1));
+      const ahead = lerp(-26 - i * 15, 26 + i * 21, pass);
+      const deadAt = 0.2 + i * 0.17;
+      const fall = i < 3 ? smooth(clamp((tl - deadAt) / 0.24, 0, 1)) : 0;
+      r.g.position.set(
+        r.lane + Math.sin(t * 0.6 + i) * 0.35,
+        -fall * 7,
+        z + ahead + Math.sin(t * 1.3 + i * 2) * 1.2 + fall * 90
+      );
+      r.g.rotation.z = fall * (0.9 + i * 0.25) * (i % 2 ? -1 : 1) + Math.sin(t * 2 + i) * 0.015;
+      r.g.rotation.y = fall * 0.7 * (i % 2 ? -1 : 1);
+      r.g.visible = !showcase.active && fall < 0.96;
+      r.wheels.forEach((w) => { w.rotation.x -= dt * (20 + i * 3); });
+      r.doorPivot.rotation.x = 0;
+    });
   }
 
   /* ---------- pointer parallax ---------- */
@@ -1092,14 +1262,14 @@ function init() {
 
     // scroll progress (smoothed)
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const target = clamp(window.scrollY / maxScroll, 0, 1) * 0.58;
+    const target = clamp(window.scrollY / maxScroll, 0, 1);
     scrollP += (target - scrollP) * Math.min(1, dt * 2.2);
     aT += dt;
-
+    updateRace(scrollP, dt);
 
     // camera
     sampleCamera(scrollP);
-    let camK = 3.4;
+    let camK = 2.6;
     if (showcase.active) {
       // the showcase clock follows real time so the exit sequence never drags on slow GPUs
       updateShowcase(rawDt, t);

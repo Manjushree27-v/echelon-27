@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Register - ECHELON'36</title>
+<meta name="description" content="Register your team for ECHELON'36, a national level 36-hour hardware hackathon, 15-17 March 2027 at Dr. Ambedkar Institute of Technology, Bengaluru." />
+<link rel="icon" href="assets/logo-original.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="plain-page">
+
+<div class="city-stage" aria-hidden="true">
+  <canvas id="city"></canvas>
+  <div class="city-fallback">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050608"/><stop offset=".5" stop-color="#0A1A2F"/>
+          <stop offset=".82" stop-color="#0F4C75"/><stop offset="1" stop-color="#00C8FF"/>
+        </linearGradient>
+        <linearGradient id="fbTower" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0A1A2F"/><stop offset="1" stop-color="#050608"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#fbSky)"/>
+      <g fill="url(#fbTower)">
+        <rect x="60" y="360" width="90" height="340"/><rect x="180" y="280" width="70" height="420"/>
+        <rect x="280" y="420" width="110" height="280"/><rect x="420" y="200" width="80" height="500"/>
+        <rect x="520" y="320" width="120" height="380"/><rect x="660" y="120" width="70" height="580"/>
+      </g>
+      <rect x="0" y="640" width="1200" height="60" fill="#050608"/>
+    </svg>
+  </div>
+  <div class="city-veil"></div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="ECHELON home">
+    <img class="brand-logo" src="assets/logo-original.png" alt="" width="38" height="30" />
+    <span class="brand-name">
+      <span class="brand-text">ECHELON<span class="accent">'36</span></span>
+      <span class="brand-sub">National Level <i aria-hidden="true">//</i> 36 Hours <i aria-hidden="true">//</i> <b>15&ndash;17 March 2027</b></span>
+    </span>
+  </a>
+
+  <nav class="nav-links" id="navLinks" aria-label="Primary">
+    <a href="index.html#about">About</a>
+    <a href="index.html#timeline">Timeline</a>
+    <a href="index.html#guidelines">Guidelines</a>
+    <div class="nav-drop">
+      <a href="updates.html" data-updates-link data-updates-toggle aria-expanded="false" aria-controls="updatesPop">Updates<i class="nav-dot" data-updates-dot hidden></i></a>
+      <div class="updates-pop" id="updatesPop" hidden>
+        <p class="updates-pop-title">Latest updates</p>
+        <ul class="updates-pop-list" data-updates-list></ul>
+      </div>
+    </div>
+    <a href="sponsors.html">Sponsors</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="admin.html">Organizer</a>
+  </nav>
+
+  <a class="btn btn-primary nav-cta" href="register.html" data-magnet>Register Now</a>
+
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+  <section class="section" id="register">
+    <div class="wrap">
+      <header class="section-head" style="text-align:center;margin-inline:auto;">
+        <p class="kicker"><span>00</span> Registration</p>
+        <h2 class="section-title" data-nosplit>Register your <span class="hl">team.</span></h2>
+        <p class="section-sub" style="margin-inline:auto;">
+          Phase I is online and free. Teams of two to four. Shortlisted teams get event details by email.
+        </p>
+      </header>
+
+      <div class="form-card">
+        <form id="regForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="teamName">Team name</label>
+            <input id="teamName" name="teamName" type="text" required maxlength="80" />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="leaderName">Team leader name</label>
+              <input id="leaderName" name="leaderName" type="text" required />
+            </div>
+            <div class="field">
+              <label for="leaderEmail">Team leader email</label>
+              <input id="leaderEmail" name="leaderEmail" type="email" required />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="college">College / Institute</label>
+              <input id="college" name="college" type="text" required />
+            </div>
+            <div class="field">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="domain">Domain</label>
+            <select id="domain" name="domain" required>
+              <option value="">Choose a domain</option>
+              <option value="Artificial Intelligence">Artificial Intelligence</option>
+              <option value="Communication Systems">Communication Systems</option>
+              <option value="Defence &amp; Aerospace">Defence &amp; Aerospace</option>
+              <option value="Healthcare Technology">Healthcare Technology</option>
+              <option value="VLSI &amp; Embedded">VLSI &amp; Embedded</option>
+            </select>
+          </div>
+
+          <div>
+            <p class="field label" style="margin-bottom:6px;">Team members (besides the leader)</p>
+            <div id="members" class="form-grid"></div>
+            <button type="button" class="btn btn-ghost add-member" id="addMember">+ Add member</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn"><span>Submit registration</span></button>
+            <span class="form-status" id="formStatus" role="status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2027 ECHELON'36. All rights reserved.</p>
+      <p class="footer-credit">Made by <a class="footer-made" href="https://www.linkedin.com/in/manjushree-v-n-0ba80a331" target="_blank" rel="noopener">V N Manjushree</a></p>
+      <a class="footer-home" href="index.html">
+        <span>Back to home</span>
+        <i aria-hidden="true">&#8593;</i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const membersEl = document.getElementById('members');
+  const addBtn = document.getElementById('addMember');
+  const MAX_MEMBERS = 3;
+
+  function memberRow() {
+    const row = document.createElement('div');
+    row.className = 'member-row';
+    row.innerHTML =
+      '<div class="field"><label>Member name</label><input type="text" name="memberName" required /></div>' +
+      '<div class="field"><label>Member email</label><input type="email" name="memberEmail" required /></div>' +
+      '<button type="button" class="btn btn-ghost btn-remove" aria-label="Remove member">&times;</button>';
+    row.querySelector('.btn-remove').addEventListener('click', function () {
+      row.remove();
+      updateAddBtn();
+    });
+    return row;
+  }
+
+  function countRows() { return membersEl.querySelectorAll('.member-row').length; }
+
+  function updateAddBtn() {
+    addBtn.disabled = countRows() >= MAX_MEMBERS;
+    addBtn.style.opacity = addBtn.disabled ? '0.4' : '1';
+  }
+
+  addBtn.addEventListener('click', function () {
+    if (countRows() >= MAX_MEMBERS) return;
+    membersEl.appendChild(memberRow());
+    updateAddBtn();
+  });
+
+  // start with one member row
+  membersEl.appendChild(memberRow());
+  updateAddBtn();
+
+  const form = document.getElementById('regForm');
+  const status = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    status.textContent = '';
+    status.className = 'form-status';
+
+    const teamName = document.getElementById('teamName').value.trim();
+    const leaderName = document.getElementById('leaderName').value.trim();
+    const leaderEmail = document.getElementById('leaderEmail').value.trim();
+    const college = document.getElementById('college').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const domain = document.getElementById('domain').value;
+
+    const memberRows = membersEl.querySelectorAll('.member-row');
+    const members = [];
+    for (const r of memberRows) {
+      members.push({
+        name: r.querySelector('input[name="memberName"]').value.trim(),
+        email: r.querySelector('input[name="memberEmail"]').value.trim()
+      });
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ teamName, leaderName, leaderEmail, college, phone, domain, members })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        status.textContent = 'Registration saved. Your team id is ' + data.id + '.';
+        status.className = 'form-status ok';
+        form.reset();
+        membersEl.innerHTML = '';
+        membersEl.appendChild(memberRow());
+        updateAddBtn();
+      } else {
+        status.textContent = data.error || 'Something went wrong.';
+        status.className = 'form-status err';
+      }
+    } catch (err) {
+      status.textContent = 'Network error. Try again.';
+      status.className = 'form-status err';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit registration';
+      submitBtn.innerHTML = '<span>Submit registration</span>';
+    }
+  });
+})();
+</script>
+
+<script src="main.js"></script>
+<script type="module" src="vendor/city.bundle.js"></script>
+</body>
+</html>

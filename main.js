@@ -1,5 +1,5 @@
 /* ============================================================
-   ECHELON'27 — Cyberpunk UI interactions
+   ECHELON'36 — Cyberpunk UI interactions
    ============================================================ */
 
 (function () {
@@ -100,12 +100,25 @@
       if (cursorRing) cursorRing.classList.toggle('hot', hot);
     }, { passive: true });
 
-    window.addEventListener('mouseleave', () => {
+    const hideCursor = () => {
       seen = false;
       glow && glow.classList.remove('on');
       cursorDot && cursorDot.classList.remove('on', 'hot');
       cursorRing && cursorRing.classList.remove('on', 'hot');
-    });
+    };
+    document.documentElement.addEventListener('mouseleave', hideCursor);
+    document.addEventListener('mouseleave', hideCursor);
+    window.addEventListener('mouseleave', hideCursor);
+    window.addEventListener('blur', hideCursor);
+    document.documentElement.addEventListener('mouseenter', (e) => {
+      gx = dx = e.clientX; gy = dy = e.clientY;
+      if (glow) glow.classList.add('on');
+      if (!seen) {
+        seen = true; rx = dx; ry = dy;
+        cursorDot && cursorDot.classList.add('on');
+        cursorRing && cursorRing.classList.add('on');
+      }
+    }, { passive: true });
 
     const cursorLoop = () => {
       if (glow) {
@@ -135,19 +148,19 @@
     navToggle.setAttribute('aria-expanded', String(open));
     navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   });
-  $$('#navLinks a').forEach((a) => a.addEventListener('click', () => {
+  $$('#navLinks a:not([data-updates-toggle])').forEach((a) => a.addEventListener('click', () => {
     navLinks.classList.remove('open');
     navToggle?.classList.remove('open');
     navToggle?.setAttribute('aria-expanded', 'false');
   }));
 
-  const sectionIds = ['about', 'domains', 'timeline', 'prizes', 'sponsors', 'faq'];
+  const sectionIds = ['about', 'domains', 'timeline', 'prizes', 'sponsors', 'guidelines', 'faq'];
   const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
   const linkEls = $$('#navLinks a[href^="#"]');
   const rail = $('#chapterRail');
 
   const chapterLabels = {
-    about: 'About', domains: 'Domains', timeline: 'Timeline', prizes: 'Prizes', sponsors: 'Sponsors', faq: 'FAQ',
+    about: 'About', domains: 'Domains', timeline: 'Timeline', prizes: 'Prizes', sponsors: 'Sponsors', guidelines: 'Guidelines', faq: 'FAQ',
   };
   if (rail) {
     sections.forEach((sec, i) => {
@@ -249,14 +262,21 @@
         const text = node.nodeValue;
         if (!text.trim()) return;
         const frag = document.createDocumentFragment();
-        for (const ch of text) {
-          if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); continue; }
-          const s = document.createElement('span');
-          s.className = 'ch';
-          s.style.setProperty('--ci', String(idx++));
-          s.textContent = ch;
-          frag.appendChild(s);
-        }
+        // Keep every word in one piece so a letter never drops to the next line.
+        text.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const word = document.createElement('span');
+          word.className = 'word';
+          for (const ch of part) {
+            const s = document.createElement('span');
+            s.className = 'ch';
+            s.style.setProperty('--ci', String(idx++));
+            s.textContent = ch;
+            word.appendChild(s);
+          }
+          frag.appendChild(word);
+        });
         node.parentNode.replaceChild(frag, node);
       });
       root.classList.add('chars');
@@ -491,6 +511,9 @@
     railTrack.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // already a sideways gesture
       const delta = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      // Move sideways only when the whole domain rail is on screen.
+      const box = railTrack.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) return;
       const max = railTrack.scrollWidth - railTrack.clientWidth;
       if (max <= 0) return;
       const dir = delta > 0 ? 1 : -1;
@@ -515,22 +538,20 @@
   const DOMAINS = {
     communication: {
       num: '01',
-      title: 'Communication Technologies',
-      tagline: 'Connecting devices, satellites, people and intelligent systems through next-generation communication technologies.',
-      overview: 'Communication Engineering focuses on reliable, secure and intelligent communication systems that connect people, devices, industries and critical infrastructure. Build in wireless communication, optical networks, satellite systems, RF technologies, embedded communication and future communication architectures.',
+      title: 'Communication Engineering',
+      tagline: 'Reliable, secure and intelligent communication systems for people, devices, industries and critical infrastructure.',
+      overview: "Communication Engineering focuses on developing the next generation of reliable, secure, and intelligent communication systems that connect people, devices, industries, and critical infrastructure. Participants are invited to design innovative solutions in wireless communication, optical networks, satellite systems, RF technologies, embedded communication, and future communication architectures that address real-world challenges. Whether it's enabling ultra-fast connectivity, improving communication reliability, or building intelligent communication hardware, this domain encourages solutions that shape the future of global connectivity.",
       focus: [
         'Internet of Things (IoT) Communication', 'Embedded Communication Systems', 'Signal Processing',
         'Communication Network Security', 'Low-Power Communication Technologies', 'Software Defined Radio (SDR)',
         'Optical Fiber Communication', 'Photonics & Optical Systems', 'Antenna Design & Optimization',
       ],
-      tools: ['ESP32 / STM32', 'Raspberry Pi', 'LoRa', 'ZigBee', 'Wi-Fi', 'Bluetooth Low Energy (BLE)', 'SDR Platforms', 'MATLAB', 'GNU Radio', 'RF Modules', 'Fiber Optics', 'AI & Machine Learning', 'Embedded Systems'],
-      vision: 'To inspire the development of next-generation communication technologies that enable seamless, secure and intelligent connectivity across industries, communities and critical infrastructure.',
     },
     vlsi: {
       num: '02',
       title: 'VLSI & Hardware Systems',
-      tagline: 'Designing the future of semiconductor technology, integrated circuits, embedded hardware and intelligent electronic systems.',
-      overview: 'VLSI & Hardware Systems advances semiconductor technology, integrated circuit design, embedded hardware and intelligent electronic systems. From custom chip architectures and FPGA-based systems to PCB design and hardware acceleration, solve real engineering problems with cutting-edge hardware.',
+      tagline: 'Semiconductor technology, integrated circuit design, embedded hardware and intelligent electronic systems.',
+      overview: 'VLSI & Hardware Systems is dedicated to advancing the future of semiconductor technology, integrated circuit design, embedded hardware, and intelligent electronic systems. This domain challenges participants to develop innovative hardware solutions that enhance performance, efficiency, reliability, and scalability across modern electronic applications. From custom chip architectures and FPGA-based systems to PCB design, embedded controllers, and hardware acceleration, participants are encouraged to solve real-world engineering problems through cutting-edge hardware innovation. As the global demand for semiconductor technologies continues to grow, this domain provides a platform to showcase next-generation electronic system design and engineering excellence.',
       focus: [
         'FPGA-Based System Design', 'ASIC Design & Verification', 'Embedded Hardware Development',
         'PCB Design & High-Speed Layout', 'Semiconductor Device Application', 'System-on-Chip (SoC) Architecture',
@@ -538,42 +559,36 @@
         'Electronic Design Automation (EDA)', 'Sensor Interface Design', 'Very Large Scale Integration (VLSI)',
         'Digital & Analog IC Design', 'Edge Hardware Platforms',
       ],
-      tools: ['FPGA Development Boards', 'Xilinx Vivado', 'Verilog HDL', 'VHDL', 'SystemVerilog', 'Synopsys Tools', 'KiCad', 'Altium Designer', 'STM32', 'ESP32', 'Raspberry Pi', 'ARM Cortex Microcontrollers', 'MATLAB / Simulink', 'LTSpice / PSpice', 'Hardware Simulation Platforms'],
-      vision: 'Drive the future of semiconductor and electronic hardware innovation with scalable, efficient and intelligent systems that answer real industrial, healthcare, communication, aerospace and consumer challenges.',
     },
     defence: {
       num: '03',
       title: 'Defence & Aerospace',
-      tagline: 'Engineering intelligent defence systems, autonomous platforms and next-generation aerospace technologies.',
-      overview: 'Defence & Aerospace develops advanced technologies for national security, autonomous operations, space exploration and mission-critical systems. Design solutions for defence, aviation, surveillance, navigation, secure communication and intelligent autonomous platforms, with a focus on reliability, efficiency and safety.',
+      tagline: 'Advanced technologies for national security, autonomous operations, space exploration and mission-critical systems.',
+      overview: 'The Defence & Aerospace domain focuses on developing advanced technologies that enhance national security, autonomous operations, space exploration, and mission-critical systems. Participants are encouraged to design innovative solutions that address real-world challenges in defence, aviation, surveillance, navigation, secure communication, and intelligent autonomous platforms. This domain provides an opportunity to explore cutting-edge engineering in unmanned systems, defence electronics, robotics, and AI-driven decision-making. Solutions should emphasize reliability, efficiency, safety, and technological innovation while addressing practical challenges in defence and aerospace applications.',
       focus: [
         'Unmanned Aerial Vehicles (UAVs)', 'Autonomous Ground & Marine Systems', 'Defence Electronics',
         'Secure Military Communication', 'Navigation, Guidance & Control Systems', 'Radar & Surveillance Systems',
         'Remote Sensing', 'Mission Planning & Decision Support Systems', 'Autonomous Robotics',
         'AI for Defence Applications', 'Electronic Warfare Technologies', 'Disaster Response & Emergency Operations',
       ],
-      tools: ['Pixhawk Flight Controller', 'ROS (Robot Operating System)', 'NVIDIA Jetson', 'Raspberry Pi', 'STM32', 'ESP32', 'Arduino UNO', 'GPS & GNSS Modules', 'LiDAR', 'Computer Vision', 'Artificial Intelligence', 'Machine Learning', 'Embedded Systems', 'Wireless Communication', 'LoRa', 'Sensor Fusion', 'Drone Simulation Platforms'],
-      vision: 'Empower the next generation of engineers to develop intelligent, autonomous and mission-critical technologies for defence capabilities, aerospace innovation, disaster management and national technological advancement.',
     },
     ai: {
       num: '04',
-      title: 'AI & Intelligent Systems',
-      tagline: 'Building intelligent systems powered by artificial intelligence, machine learning and autonomous decision making.',
-      overview: 'AI & Intelligent Systems develops smart, autonomous and data-driven solutions for complex real-world challenges. Combine AI, Machine Learning, Computer Vision, Edge AI and Intelligent Automation with electronics, embedded systems, robotics and smart infrastructure to build systems that learn, reason and adapt.',
+      title: 'Robotics with AI',
+      tagline: 'Intelligent robots and autonomous machines that can sense, decide and act.',
+      overview: 'The Robotics with AI domain focuses on building intelligent robots and autonomous machines that can sense, decide and act. Participants are encouraged to combine Artificial Intelligence, Machine Learning, Computer Vision and Edge AI with mechanics, electronics and embedded control to solve real-world problems. Solutions may address industrial automation, logistics, agriculture, healthcare, public safety and daily assistance, with emphasis on reliability, safety and a working physical or simulated prototype.',
       focus: [
-        'Artificial Intelligence (AI)', 'Machine Learning (ML)', 'Deep Learning', 'Edge AI & TinyML',
-        'Computer Vision', 'Natural Language Processing (NLP)', 'Intelligent Robotics', 'Predictive Analytics',
-        'Intelligent Decision Support Systems', 'Smart Automation', 'AI for Embedded Systems',
-        'AI in Communication Networks', 'Reinforcement Learning', 'Explainable AI (XAI)', 'AI for Sustainable Development',
+        'Autonomous Mobile Robots (AMR)', 'Robotic Arms & Manipulators', 'Computer Vision for Robotics',
+        'Edge AI & TinyML', 'Path Planning & Navigation (SLAM)', 'Human-Robot Interaction',
+        'Reinforcement Learning', 'Swarm Robotics', 'Industrial Automation & Cobots',
+        'Service & Assistive Robots',
       ],
-      tools: ['Python', 'TensorFlow', 'PyTorch', 'OpenCV', 'Scikit-learn', 'YOLO', 'NVIDIA Jetson', 'Raspberry Pi', 'ESP32', 'STM32', 'TensorFlow Lite', 'Edge Impulse', 'Arduino UNO', 'ROS (Robot Operating System)', 'Jupyter Notebook'],
-      vision: 'To inspire intelligent technologies that seamlessly integrate AI with engineering systems, enabling innovative solutions for healthcare, communication, manufacturing, transportation, smart cities and beyond.',
     },
     healthcare: {
       num: '05',
       title: 'Healthcare Technologies',
-      tagline: 'Engineering innovative healthcare technologies that improve lives, patient care and medical systems.',
-      overview: 'Healthcare Technologies develops engineering solutions that improve healthcare delivery, patient safety, disease prevention and quality of life. Integrate electronics, embedded systems, AI, IoT, communication technologies, biomedical engineering and data analytics to solve real healthcare challenges.',
+      tagline: 'Engineering solutions that improve healthcare delivery, patient safety and quality of life.',
+      overview: 'The Healthcare Technologies domain focuses on developing innovative engineering solutions that improve healthcare delivery, patient safety, disease prevention, and overall quality of life. Participants are encouraged to integrate electronics, embedded systems, artificial intelligence, IoT, communication technologies, biomedical engineering, and data analytics to address real-world healthcare challenges. This domain aims to inspire the development of accessible, affordable, and intelligent healthcare systems that support clinicians, patients, caregivers, and public health organizations. Solutions should prioritize innovation, reliability, scalability, and societal impact while addressing current and future healthcare needs.',
       focus: [
         'Medical Electronics', 'Biomedical Instrumentation', 'Wearable Health Monitoring Systems',
         'Internet of Medical Things (IoMT)', 'Remote Patient Monitoring', 'Smart Diagnostic Systems',
@@ -581,12 +596,32 @@
         'Rehabilitation & Assistive Technologies', 'Healthcare Robotics', 'Smart Prosthetics & Orthotics',
         'Healthcare Data Analytics', 'Emergency Response Systems', 'Preventive Healthcare Technologies',
       ],
-      tools: ['ESP32', 'STM32', 'Arduino UNO', 'Raspberry Pi', 'IoT Platforms', 'Bluetooth Low Energy (BLE)', 'Wi-Fi', 'Python', 'TensorFlow', 'PyTorch', 'OpenCV', 'Embedded Systems', 'Biomedical Sensors', 'Cloud Computing', 'Mobile Application Development'],
-      vision: 'To empower innovators to create intelligent, affordable and technology-driven healthcare solutions that improve patient outcomes and contribute to a healthier, more sustainable future.',
+    },
+    robotics: {
+      num: '06',
+      title: 'Smart Agriculture & Food Technology',
+      tagline: 'Affordable engineering solutions that raise farm productivity, save resources and cut losses.',
+      overview: 'The Smart Agriculture & Food Technology domain focuses on engineering solutions that raise farm productivity, conserve water and other resources, and reduce losses from field to consumer. Participants are encouraged to apply IoT, embedded systems, AI, drones and wireless communication to create affordable and dependable tools suited to Indian farming conditions.',
+      focus: [
+        'Precision Farming', 'Smart Irrigation & Water Management', 'Soil & Crop Health Monitoring',
+        'Pest & Disease Detection', 'Agricultural Drones & Robotics', 'Livestock Monitoring',
+        'Post-Harvest Storage & Cold Chain', 'Food Quality & Safety Testing',
+      ],
+    },
+    energy: {
+      num: '07',
+      title: 'Renewable Energy & Electric Mobility',
+      tagline: 'Clean, efficient and reliable solutions for generating, storing, managing and using energy.',
+      overview: 'The Renewable Energy & Electric Mobility domain focuses on clean, efficient and reliable solutions for generating, storing, managing and using energy. Participants are encouraged to design innovations in solar and wind systems, battery management, electric vehicles, charging infrastructure and smart grids using power electronics, embedded control and IoT.',
+      focus: [
+        'Solar & Wind Energy Systems', 'Battery Management Systems (BMS)', 'Electric Vehicle Technologies',
+        'Charging Infrastructure', 'Power Electronics & Converters', 'Smart Grids & Smart Metering',
+        'Energy Harvesting', 'Energy Monitoring & Optimization',
+      ],
     },
   };
 
-  const ORDER = ['communication', 'vlsi', 'defence', 'ai', 'healthcare'];
+  const ORDER = ['communication', 'vlsi', 'defence', 'ai', 'healthcare', 'robotics', 'energy'];
   const modal = $('#domainModal');
   const modalPanel = modal ? $('.modal-panel', modal) : null;
   const modalImg = $('#modalImg');
@@ -596,11 +631,13 @@
   const modalTag = $('#modalTag');
   const modalOverview = $('#modalOverview');
   const modalFocus = $('#modalFocus');
-  const modalTools = $('#modalTools');
   const modalVision = $('#modalVision');
   const modalCount = $('#modalCount');
   let currentSlug = null;
   let lastFocus = null;
+  let openTimer = 0;
+  // Wait for the 3D character to throw the card at the camera before the file shows.
+  const SHOW_DELAY = reduced ? 0 : 3850;
 
   // tell the 3D city to play the showcase for a domain (null = leave it)
   const notifyShowcase = (open, slug) => {
@@ -612,15 +649,16 @@
     if (!d) return;
     currentSlug = slug;
     modalImg.src = `assets/domains/${slug}.jpg`;
-    modalImg.alt = `${d.title} — ECHELON'27 domain`;
+    modalImg.alt = `${d.title} — ECHELON'36 domain`;
     modalNum.textContent = d.num;
     modalKicker.textContent = `FILE ${d.num} // ${ORDER.length} TRACKS`;
     modalTitle.textContent = d.title;
     modalTag.textContent = d.tagline;
     modalOverview.textContent = d.overview;
     modalFocus.innerHTML = d.focus.map((f, i) => `<li><i>${String(i + 1).padStart(2, '0')}</i>${f}</li>`).join('');
-    modalTools.innerHTML = d.tools.map((t) => `<li>${t}</li>`).join('');
-    modalVision.textContent = d.vision;
+    const visionWrap = $('.modal-vision', modal);
+    if (visionWrap) visionWrap.hidden = !d.vision;
+    if (modalVision) modalVision.textContent = d.vision || '';
     modalCount.textContent = `${d.num} / ${String(ORDER.length).padStart(2, '0')}`;
     const body = $('.modal-body', modal);
     if (body) body.scrollTop = 0;
@@ -630,22 +668,30 @@
     if (!modal) return;
     lastFocus = document.activeElement;
     fillModal(slug);
-    modal.hidden = false;
+    clearTimeout(openTimer);
+    modal.classList.remove('open');
+    modal.hidden = true;
     document.body.classList.add('is-locked', 'modal-open');
     document.documentElement.classList.add('modal-open', 'showcase');
-    requestAnimationFrame(() => modal.classList.add('open'));
     notifyShowcase(true, slug);
-    const closeBtn = $('.modal-close', modal);
-    if (closeBtn) closeBtn.focus({ preventScroll: true });
+    openTimer = setTimeout(() => {
+      if (!modal || !document.documentElement.classList.contains('showcase')) return;
+      modal.hidden = false;
+      requestAnimationFrame(() => modal.classList.add('open'));
+      const closeBtn = $('.modal-close', modal);
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
+    }, SHOW_DELAY);
   };
 
   const closeModal = () => {
-    if (!modal || modal.hidden) return;
+    if (!modal) return;
+    clearTimeout(openTimer);
+    const wasShown = !modal.hidden;
     modal.classList.remove('open');
     document.body.classList.remove('is-locked', 'modal-open');
     document.documentElement.classList.remove('modal-open', 'showcase');
     notifyShowcase(false, null);
-    setTimeout(() => { modal.hidden = true; }, reduced ? 0 : 260);
+    if (wasShown) setTimeout(() => { modal.hidden = true; }, reduced ? 0 : 260);
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
   };
 
@@ -680,4 +726,84 @@
       }
     }
   });
+
+  /* ============================================================
+     14. UPDATES — notice board + red dot in the nav
+     ============================================================
+  */
+  const seenKey = 'echelon36_updates_seen';
+  const updateLists = $$('[data-updates-list]');
+  const updateDots = $$('[data-updates-dot]');
+  const updateEsc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+  const renderUpdates = (list) => {
+    if (!updateLists.length) return;
+    const html = !list.length
+      ? '<li class="update-empty"><b>No updates yet.</b></li>'
+      : list.map((u) =>
+          '<li class="update-item">' +
+            '<span class="update-date">' + updateEsc(fmtDate(u.created_at)) + '</span>' +
+            '<b>' + updateEsc(u.title) + '</b>' +
+            (u.body ? '<p>' + updateEsc(u.body) + '</p>' : '') +
+          '</li>').join('');
+    updateLists.forEach((ul) => { ul.innerHTML = html; });
+  };
+  const setDots = (show) => updateDots.forEach((d) => { d.hidden = !show; });
+  let latestId = null;
+  const markSeen = () => {
+    if (latestId == null) return;
+    try { localStorage.setItem(seenKey, String(latestId)); } catch (e) { /* private mode */ }
+    setDots(false);
+  };
+  const closePops = () => {
+    $$('[data-updates-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-expanded', 'false');
+      const pop = document.getElementById(btn.getAttribute('aria-controls'));
+      if (pop) pop.hidden = true;
+    });
+  };
+  $$('[data-updates-toggle]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const pop = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!pop) { location.href = btn.getAttribute('href'); return; }
+      const open = pop.hidden;
+      closePops();
+      pop.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) markSeen();
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('.nav-drop')) return;
+    closePops();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePops(); });
+
+  fetch('/api/updates')
+    .then((r) => r.json())
+    .then((d) => {
+      if (!d || !d.ok) throw new Error('no api');
+      const list = d.updates || [];
+      renderUpdates(list);
+      latestId = list.length ? list[0].id : null;
+      let seen = null;
+      try { seen = localStorage.getItem(seenKey); } catch (e) { /* private mode */ }
+      const isUpdatesPage = /updates\.html$/.test(location.pathname);
+      setDots(latestId != null && String(latestId) !== String(seen));
+      if (isUpdatesPage && latestId != null) markSeen();
+    })
+    .catch(() => {
+      renderUpdates([{
+        title: "ECHELON'36 is live.",
+        body: 'Phase I registration is through Unstop. Check the Timeline for dates.',
+        created_at: new Date().toISOString(),
+      }]);
+    });
 })();

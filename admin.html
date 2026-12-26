@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Organizer - ECHELON'36</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="assets/logo-original.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="plain-page">
+
+<div class="city-stage" aria-hidden="true">
+  <canvas id="city"></canvas>
+  <div class="city-fallback">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050608"/><stop offset=".5" stop-color="#0A1A2F"/>
+          <stop offset=".82" stop-color="#0F4C75"/><stop offset="1" stop-color="#00C8FF"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#fbSky)"/>
+    </svg>
+  </div>
+  <div class="city-veil"></div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="ECHELON home">
+    <img class="brand-logo" src="assets/logo-original.png" alt="" width="38" height="30" />
+    <span class="brand-name">
+      <span class="brand-text">ECHELON<span class="accent">'36</span></span>
+      <span class="brand-sub">Organizer portal</span>
+    </span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Primary">
+    <a href="index.html">Home</a>
+    <a href="index.html#guidelines">Guidelines</a>
+    <div class="nav-drop">
+      <a href="updates.html" data-updates-link data-updates-toggle aria-expanded="false" aria-controls="updatesPop">Updates<i class="nav-dot" data-updates-dot hidden></i></a>
+      <div class="updates-pop" id="updatesPop" hidden>
+        <p class="updates-pop-title">Latest updates</p>
+        <ul class="updates-pop-list" data-updates-list></ul>
+      </div>
+    </div>
+    <a href="payment.html">Pay fee</a>
+    <a href="sponsors.html">Sponsors</a>
+  </nav>
+  <button class="btn btn-primary nav-cta" id="logoutBtn" type="button" data-magnet style="display:none;">Log out</button>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+  <section class="section" id="loginSection">
+    <div class="wrap">
+      <header class="section-head" style="text-align:center;margin-inline:auto;">
+        <p class="kicker"><span>Organizer</span> Sign in</p>
+        <h2 class="section-title" data-nosplit>Organizer <span class="hl">login.</span></h2>
+      </header>
+      <div class="form-card login-card">
+        <form id="loginForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="adminEmail">Organizer email</label>
+            <input id="adminEmail" type="email" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" type="password" autocomplete="current-password" required />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="loginBtn"><span>Sign in</span></button>
+            <span class="form-status" id="loginStatus" role="status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="teamsSection" style="display:none;">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker"><span>Phase II</span> Organizer desk</p>
+        <h2 class="section-title" data-nosplit>Teams &amp; <span class="hl">payments.</span></h2>
+        <p class="section-sub" id="teamsCount">Loading...</p>
+        <p class="section-sub">Workflow: mark a team <b>shortlisted</b> &rarr; the team pays the fee on <a href="payment.html" style="color:var(--cyan)">payment page</a> and submits the UTR &rarr; check the bank statement &rarr; click <b>Verify &amp; send pass</b>. The check-in QR is emailed automatically.</p>
+      </header>
+
+      <div class="admin-summary" id="adminSummary"></div>
+
+      <div style="overflow-x:auto;">
+        <table class="admin-table" id="teamsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Team / Leader</th>
+              <th>College / Domain</th>
+              <th>Members</th>
+              <th>Shortlist</th>
+              <th>Fee</th>
+              <th>Pass</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="teamsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="form-card" style="margin-top:36px;">
+        <p class="kicker"><span>Updates</span> Notice board</p>
+        <h3 class="modal-h4" style="font-size:22px;margin:6px 0 14px;">Add an update</h3>
+        <form id="updateForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="updateTitle">Title</label>
+            <input id="updateTitle" type="text" maxlength="140" required placeholder="e.g. Phase II fee payment is now open" />
+          </div>
+          <div class="field">
+            <label for="updateBody">Details (optional)</label>
+            <textarea id="updateBody" rows="3" maxlength="600"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="updateBtn"><span>Publish update</span></button>
+            <span class="form-status" id="updateStatus" role="status"></span>
+          </div>
+        </form>
+        <ul class="updates-admin-list" id="updatesAdminList"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2027 ECHELON'36. All rights reserved.</p>
+      <p class="footer-credit">Made by <a class="footer-made" href="https://www.linkedin.com/in/manjushree-v-n-0ba80a331" target="_blank" rel="noopener">V N Manjushree</a></p>
+      <a class="footer-home" href="index.html">
+        <span>Back to home</span>
+        <i aria-hidden="true">&#8593;</i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const loginSection = document.getElementById('loginSection');
+  const teamsSection = document.getElementById('teamsSection');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const loginForm = document.getElementById('loginForm');
+  const loginStatus = document.getElementById('loginStatus');
+  const loginBtn = document.getElementById('loginBtn');
+  const updateForm = document.getElementById('updateForm');
+  const updateStatus = document.getElementById('updateStatus');
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function showLogin() {
+    loginSection.style.display = '';
+    teamsSection.style.display = 'none';
+    logoutBtn.style.display = 'none';
+  }
+
+  function showTeams() {
+    loginSection.style.display = 'none';
+    teamsSection.style.display = '';
+    logoutBtn.style.display = '';
+    loadTeams();
+    loadUpdates();
+  }
+
+  async function loadUpdates() {
+    const list = document.getElementById('updatesAdminList');
+    try {
+      const res = await fetch('/api/admin/updates');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok) return;
+      list.innerHTML = (data.updates || []).map(function (u) {
+        return '<li><b>' + esc(u.title) + '</b><span>' + new Date(u.created_at).toLocaleString() + '</span>' +
+          (u.body ? '<p>' + esc(u.body) + '</p>' : '') + '</li>';
+      }).join('') || '<li>No updates yet.</li>';
+    } catch (e) { /* ignore */ }
+  }
+
+  async function loadTeams() {
+    const res = await fetch('/api/admin/teams');
+    if (res.status === 401) { showLogin(); return; }
+    const data = await res.json();
+    if (!data.ok) { alert(data.error || 'Could not load'); return; }
+    const teams = data.teams || [];
+    document.getElementById('teamsCount').textContent = teams.length + ' team(s) registered.';
+    const shortlisted = teams.filter(function (t) { return t.status === 'shortlisted'; }).length;
+    const verified = teams.filter(function (t) { return t.payment_status === 'verified'; }).length;
+    const submitted = teams.filter(function (t) { return t.payment_status === 'submitted'; }).length;
+    document.getElementById('adminSummary').innerHTML =
+      '<span><b>' + teams.length + '</b> total</span>' +
+      '<span><b>' + shortlisted + '</b> shortlisted</span>' +
+      '<span><b>' + submitted + '</b> payment submitted</span>' +
+      '<span><b>' + verified + '</b> fee verified</span>';
+
+    const tbody = document.getElementById('teamsBody');
+    tbody.innerHTML = '';
+    for (const t of teams) {
+      const tr = document.createElement('tr');
+      const members = (t.members || []).map(function (m) {
+        return esc(m.name) + ' <span style="color:var(--dim);">(' + esc(m.email) + ')</span>';
+      }).join('<br>');
+      const date = new Date(t.created_at).toLocaleString();
+      const pay = t.payment_status || 'unpaid';
+      const payLabel = pay === 'verified' ? '<span class="pay-pill paid">PAID</span>'
+        : pay === 'submitted' ? '<span class="pay-pill submitted">SUBMITTED</span>'
+        : '<span class="pay-pill unpaid">UNPAID</span>';
+      const txn = t.txn_ref ? '<br><span style="color:var(--dim);font-size:12px;">UTR: ' + esc(t.txn_ref) + '</span>' : '';
+      const pass = t.checkin_code
+        ? '<span style="font-family:var(--font-mono);font-size:12px;color:var(--gold);">' + esc(t.checkin_code) + '</span>' +
+          (t.checkin_sent_at ? '<br><span style="color:var(--dim);font-size:11px;">emailed ' + new Date(t.checkin_sent_at).toLocaleString() + '</span>' : '')
+        : '<span style="color:var(--dim);">-</span>';
+
+      tr.innerHTML =
+        '<td>' + t.id + '</td>' +
+        '<td><strong>' + esc(t.team_name) + '</strong><br><span style="color:var(--dim);font-size:12px;">' + esc(t.leader_name) + ' &middot; ' + esc(t.leader_email) + '<br>' + esc(t.phone) + '</span></td>' +
+        '<td>' + esc(t.college) + '<br><span style="color:var(--dim);font-size:12px;">' + esc(t.domain) + '</span></td>' +
+        '<td style="font-size:12px;">' + (members || '-') + '</td>' +
+        '<td><select data-id="' + t.id + '" data-role="status">' +
+          '<option value="pending"' + (t.status === 'pending' ? ' selected' : '') + '>pending</option>' +
+          '<option value="shortlisted"' + (t.status === 'shortlisted' ? ' selected' : '') + '>shortlisted</option>' +
+          '<option value="rejected"' + (t.status === 'rejected' ? ' selected' : '') + '>rejected</option>' +
+        '</select></td>' +
+        '<td>' + payLabel + txn + '</td>' +
+        '<td>' + pass + '</td>' +
+        '<td>' +
+          (t.status === 'shortlisted'
+            ? '<button type="button" class="btn btn-primary btn-sm" data-verify="' + t.id + '">' + (t.payment_status === 'verified' ? 'Resend pass' : 'Verify &amp; send pass') + '</button>'
+            : '<span style="color:var(--dim);font-size:12px;">Shortlist first</span>') +
+          '<br><span style="color:var(--dim);font-size:11px;">' + esc(date) + '</span>' +
+        '</td>';
+      tbody.appendChild(tr);
+    }
+
+    tbody.querySelectorAll('select[data-role="status"]').forEach(function (sel) {
+      sel.addEventListener('change', async function () {
+        const id = Number(sel.getAttribute('data-id'));
+        const status = sel.value;
+        const r = await fetch('/api/admin/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, status: status })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) { alert(d.error || 'Update failed'); }
+        loadTeams();
+      });
+    });
+
+    tbody.querySelectorAll('button[data-verify]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const id = Number(btn.getAttribute('data-verify'));
+        const t = teams.find(function (x) { return x.id === id; });
+        const ok = confirm('Confirm the fee received for Team #' + id + ' (' + (t ? t.team_name : '') + ')?\n\nThis will mark the fee as paid and email the check-in QR pass.');
+        if (!ok) return;
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        try {
+          const r = await fetch('/api/admin/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: id })
+          });
+          const d = await r.json();
+          alert(d.message || d.error || (d.ok ? 'Verified' : 'Failed'));
+        } catch (e) {
+          alert('Network error');
+        }
+        loadTeams();
+      });
+    });
+  }
+
+  loginForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    loginStatus.textContent = '';
+    loginStatus.className = 'form-status';
+    loginBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('adminEmail').value.trim(),
+          password: document.getElementById('adminPassword').value
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        showTeams();
+      } else {
+        loginStatus.textContent = data.error || 'Sign in failed';
+        loginStatus.className = 'form-status err';
+      }
+    } catch (err) {
+      loginStatus.textContent = 'Network error';
+      loginStatus.className = 'form-status err';
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener('click', async function () {
+    await fetch('/api/admin/login', { method: 'DELETE' });
+    showLogin();
+  });
+
+  updateForm.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    updateStatus.textContent = '';
+    updateStatus.className = 'form-status';
+    const title = document.getElementById('updateTitle').value.trim();
+    const text = document.getElementById('updateBody').value.trim();
+    if (!title) { updateStatus.textContent = 'Title is required'; updateStatus.className = 'form-status err'; return; }
+    try {
+      const res = await fetch('/api/admin/updates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title, body: text })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        updateStatus.textContent = 'Published.';
+        updateStatus.className = 'form-status ok';
+        updateForm.reset();
+        loadUpdates();
+      } else {
+        updateStatus.textContent = data.error || 'Could not publish';
+        updateStatus.className = 'form-status err';
+      }
+    } catch (err) {
+      updateStatus.textContent = 'Network error';
+      updateStatus.className = 'form-status err';
+    }
+  });
+
+  // try loading teams right away (works if already signed in)
+  fetch('/api/admin/teams').then(function (r) {
+    if (r.ok) showTeams();
+    else showLogin();
+  }).catch(showLogin);
+})();
+</script>
+
+<script src="main.js"></script>
+<script type="module" src="vendor/city.bundle.js"></script>
+</body>
+</html>

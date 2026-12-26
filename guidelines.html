@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guidelines - ECHELON'36</title>
+<meta name="description" content="How ECHELON'36 works: eligibility, teams, Phase I online round, Phase II offline round, presentation, judging and the full rule book." />
+<link rel="icon" href="assets/logo-original.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<style>
+  .guide-page { padding-top: calc(var(--nav-h) + 48px); padding-bottom: 70px; }
+  .guide-page .wrap { max-width: 1180px; }
+  .guide-kicker { display: inline-flex; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--silver); margin-bottom: 14px; }
+  .guide-kicker span { color: var(--cyan); }
+  .guide-kicker::after { content: ""; display: block; width: 120px; height: 1px; background: linear-gradient(90deg, var(--silver), transparent); align-self: center; margin-left: 8px; }
+  .guide-title {
+    font-family: var(--font-display); font-weight: 900; letter-spacing: 0.02em;
+    font-size: clamp(42px, 8vw, 96px); line-height: 0.95; text-transform: uppercase; margin: 0 0 42px;
+    background: linear-gradient(100deg, var(--silver) 0%, var(--white) 18%, var(--gold) 42%, var(--cyan) 70%, var(--neon) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    background-size: 220% auto; animation: shimmer 6s linear infinite;
+    filter: drop-shadow(0 0 26px rgba(0, 200, 255, 0.18));
+  }
+  @keyframes shimmer { to { background-position: 220% center; } }
+  .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 54px; }
+  .guide-item { border-left: 2px solid rgba(201, 162, 74, 0.55); padding-left: 22px; position: relative; }
+  .guide-item::before { content: ""; position: absolute; left: -2px; top: 0; width: 2px; height: 34px; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+  .guide-item h3 { font-family: var(--font-display); font-weight: 800; color: var(--silver); font-size: clamp(18px, 2vw, 24px); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .guide-item p { color: var(--txt); font-size: 16px; line-height: 1.6; }
+  .guide-item b { color: var(--white); }
+  .guide-actions { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 46px; }
+  .guide-actions .btn { text-transform: uppercase; letter-spacing: 0.12em; font-family: var(--font-mono); }
+  .guide-actions .link-underline {
+    font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--silver); border-bottom: 1px solid var(--gold); padding-bottom: 4px; transition: color 0.25s ease, border-color 0.25s ease;
+  }
+  .guide-actions .link-underline:hover { color: var(--cyan); border-color: var(--cyan); }
+  @media (max-width: 820px) { .guide-grid { grid-template-columns: 1fr; gap: 26px; } }
+</style>
+</head>
+<body class="plain-page">
+
+<div class="city-stage" aria-hidden="true">
+  <canvas id="city"></canvas>
+  <div class="city-fallback">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050608"/><stop offset=".5" stop-color="#0A1A2F"/>
+          <stop offset=".82" stop-color="#0F4C75"/><stop offset="1" stop-color="#00C8FF"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#fbSky)"/>
+    </svg>
+  </div>
+  <div class="city-veil"></div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="ECHELON home">
+    <img class="brand-logo" src="assets/logo-original.png" alt="" width="38" height="30" />
+    <span class="brand-name">
+      <span class="brand-text">ECHELON<span class="accent">'36</span></span>
+      <span class="brand-sub">National Level <i aria-hidden="true">//</i> 36 Hours <i aria-hidden="true">//</i> <b>15&ndash;17 March 2027</b></span>
+    </span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Primary">
+    <a href="index.html#about">About</a>
+    <a href="index.html#domains">Domains</a>
+    <a href="index.html#timeline">Timeline</a>
+    <a href="index.html#prizes">Prizes</a>
+    <a href="guidelines.html" class="active" aria-current="page">Guidelines</a>
+    <div class="nav-drop">
+      <a href="updates.html" data-updates-link data-updates-toggle aria-expanded="false" aria-controls="updatesPop">Updates<i class="nav-dot" data-updates-dot hidden></i></a>
+      <div class="updates-pop" id="updatesPop" hidden>
+        <p class="updates-pop-title">Latest updates</p>
+        <ul class="updates-pop-list" data-updates-list></ul>
+      </div>
+    </div>
+    <a href="sponsors.html">Sponsors</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="admin.html">Organizer</a>
+  </nav>
+  <a class="btn btn-primary nav-cta" href="register.html" data-magnet>Register Now</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+  <section class="section guide-page">
+    <div class="wrap">
+      <p class="guide-kicker"><span>06</span> Guidelines</p>
+      <h1 class="guide-title">How it works</h1>
+
+      <div class="guide-grid">
+        <article class="guide-item">
+          <h3>Eligibility</h3>
+          <p>Open to all undergraduate engineering students across India, from any branch. Every participant must carry a valid college ID during the offline round.</p>
+        </article>
+
+        <article class="guide-item">
+          <h3>Teams</h3>
+          <p>Teams must have <b>2&ndash;4 members</b>. A participant may be part of only one team. The team leader registers on behalf of the team.</p>
+        </article>
+
+        <article class="guide-item">
+          <h3>Phase 1 &middot; Online</h3>
+          <p>Free to enter. Register through the official Unstop page and submit your idea before the deadline. Shortlisted teams move to Phase II.</p>
+        </article>
+
+        <article class="guide-item">
+          <h3>Phase 2 &middot; Offline</h3>
+          <p>Shortlisted teams build for 36 hours on campus on <b>15&ndash;17 March 2027</b>. Participation is confirmed after the Phase II team fee is paid on the website.</p>
+        </article>
+
+        <article class="guide-item">
+          <h3>Presentation</h3>
+          <p>Each team presents its working prototype to the judges, followed by a short question round. Judges check impact, creativity, design and execution.</p>
+        </article>
+
+        <article class="guide-item">
+          <h3>Judging</h3>
+          <p>All work must be original and built during the event. Pre-built projects are not allowed. Teams choose a problem statement within their selected domain.</p>
+        </article>
+      </div>
+
+      <div class="guide-actions">
+        <a class="btn btn-primary" href="rulebook.pdf" target="_blank" rel="noopener" data-magnet><span>Open rule book</span> <span aria-hidden="true">&#8599;</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2027 ECHELON'36. All rights reserved.</p>
+      <p class="footer-credit">Made by <a class="footer-made" href="https://www.linkedin.com/in/manjushree-v-n-0ba80a331" target="_blank" rel="noopener">V N Manjushree</a></p>
+      <a class="footer-home" href="index.html">
+        <span>Back to home</span>
+        <i aria-hidden="true">&#8593;</i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script type="module" src="vendor/city.bundle.js"></script>
+</body>
+</html>

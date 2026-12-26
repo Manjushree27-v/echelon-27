@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Updates - ECHELON'36</title>
+<meta name="description" content="Latest updates and announcements for ECHELON'36, the national level 36-hour hardware hackathon." />
+<link rel="icon" href="assets/logo-original.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Rajdhani:wght@300;400;500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="plain-page">
+
+<div class="city-stage" aria-hidden="true">
+  <canvas id="city"></canvas>
+  <div class="city-fallback">
+    <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="fbSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#050608"/><stop offset=".5" stop-color="#0A1A2F"/>
+          <stop offset=".82" stop-color="#0F4C75"/><stop offset="1" stop-color="#00C8FF"/>
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="700" fill="url(#fbSky)"/>
+    </svg>
+  </div>
+  <div class="city-veil"></div>
+</div>
+
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="scanlines" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="index.html" aria-label="ECHELON home">
+    <img class="brand-logo" src="assets/logo-original.png" alt="" width="38" height="30" />
+    <span class="brand-name">
+      <span class="brand-text">ECHELON<span class="accent">'36</span></span>
+      <span class="brand-sub">National Level <i aria-hidden="true">//</i> 36 Hours <i aria-hidden="true">//</i> <b>15&ndash;17 March 2027</b></span>
+    </span>
+  </a>
+  <nav class="nav-links" id="navLinks" aria-label="Primary">
+    <a href="index.html#about">About</a>
+    <a href="index.html#domains">Domains</a>
+    <a href="index.html#timeline">Timeline</a>
+    <a href="index.html#prizes">Prizes</a>
+    <a href="index.html#guidelines">Guidelines</a>
+    <div class="nav-drop">
+      <a href="updates.html" class="active" aria-current="page" data-updates-link data-updates-toggle aria-expanded="false" aria-controls="updatesPop">Updates<i class="nav-dot" data-updates-dot hidden></i></a>
+      <div class="updates-pop" id="updatesPop" hidden>
+        <p class="updates-pop-title">Latest updates</p>
+        <ul class="updates-pop-list" data-updates-list></ul>
+      </div>
+    </div>
+    <a href="sponsors.html">Sponsors</a>
+    <a href="index.html#faq">FAQ</a>
+    <a href="admin.html">Organizer</a>
+  </nav>
+  <a class="btn btn-primary nav-cta" href="register.html" data-magnet>Register Now</a>
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main>
+  <section class="section" id="updates">
+    <div class="wrap">
+      <header class="section-head" style="text-align:center;margin-inline:auto;">
+        <p class="kicker"><span>07</span> Notice board</p>
+        <h2 class="section-title" data-nosplit>Latest <span class="hl">updates.</span></h2>
+        <p class="section-sub" style="margin-inline:auto;">Announcements from the ECHELON'36 organizing team.</p>
+      </header>
+      <ul class="updates-list" id="updatesList" data-updates-list data-stagger>
+        <li><b>ECHELON'36 is live.</b><p>Phase I registration is through Unstop. Check the Timeline for dates.</p></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <p class="footer-copy">&copy; 2027 ECHELON'36. All rights reserved.</p>
+      <p class="footer-credit">Made by <a class="footer-made" href="https://www.linkedin.com/in/manjushree-v-n-0ba80a331" target="_blank" rel="noopener">V N Manjushree</a></p>
+      <a class="footer-home" href="index.html">
+        <span>Back to home</span>
+        <i aria-hidden="true">&#8593;</i>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script type="module" src="vendor/city.bundle.js"></script>
+</body>
+</html>
